@@ -108,7 +108,7 @@ L'évaluation produit la matrice de confusion, l'AUROC image et le temps moyen. 
 
 ## Résultats de référence
 
-Le modèle a été entraîné sur 80 images saines, puis testé sur 20 images saines et 30 images défectueuses. PatchCore a obtenu un AUROC image de 0,945, 20 vrais négatifs sur 20 images saines, 12 vrais positifs sur 30 images défectueuses et un temps moyen d'environ 157 ms par image.
+Le modèle a été entraîné sur 80 images saines, puis testé sur 20 images saines et 29 images défectueuses. PatchCore a obtenu un AUROC image de 0,943, un AUROC pixel de 0,832, 20 vrais négatifs sur 20 images saines, 11 vrais positifs sur 29 images défectueuses et un temps moyen d'environ 103 ms par image. La méthode classique a obtenu un AUROC image de 0,450, un AUROC pixel de 0,762 et un temps moyen d'environ 14 ms.
 
 Ces chiffres concernent des images et non un nombre équivalent de boulons physiques. Les essais caméra représentent 16 observations de deux pièces.
 
