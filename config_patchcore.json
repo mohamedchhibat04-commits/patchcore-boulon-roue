@@ -1,0 +1,15 @@
+{
+    "data_dir": "data/pieces_reelles",
+    "categorie": "ecrou_roue_banc",
+    "taille_image": 256,
+    "seed": 42,
+    "part_validation": 0.2,
+    "taille_lot": 8,
+    "taille_memoire": 1000,
+    "maximum_candidats": 10000,
+    "dimension_projection": 32,
+    "percentile_seuil": 95,
+    "clahe": true,
+    "filtre_gaussien": true,
+    "recadrer_piece": true
+}

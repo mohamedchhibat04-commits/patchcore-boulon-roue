@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+.venv314/
+.vscode/
+data/
+captures_camera/
+results/
+output/
+tmp/
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
