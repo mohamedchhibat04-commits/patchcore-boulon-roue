@@ -104,11 +104,13 @@ La touche `Q` quitte la fenêtre. Les résultats sont sauvegardés dans `capture
 python evaluate_patchcore.py --config config_patchcore.json
 ```
 
-L'évaluation produit la matrice de confusion, l'AUROC image et le temps moyen. L'AUROC pixel nécessite des masques annotés dans `ground_truth/` ; sans masques, il n'est pas calculé.
+L'évaluation produit la matrice de confusion, l'AUROC image, l'AUROC pixel, l'IoU et le temps moyen. Le seuil pixel est calculé sur les images saines de validation, puis l'IoU est mesuré sur les images défectueuses annotées.
 
 ## Résultats de référence
 
-Le modèle a été entraîné sur 80 images saines, puis testé sur 20 images saines et 29 images défectueuses. PatchCore a obtenu un AUROC image de 0,943, un AUROC pixel de 0,832, 20 vrais négatifs sur 20 images saines, 11 vrais positifs sur 29 images défectueuses et un temps moyen d'environ 103 ms par image. La méthode classique a obtenu un AUROC image de 0,450, un AUROC pixel de 0,762 et un temps moyen d'environ 14 ms.
+Le modèle a été entraîné sur 80 images saines, puis testé sur 20 images saines et 29 images défectueuses. PatchCore a obtenu un AUROC image de 0,943, un AUROC pixel de 0,832, un IoU moyen de 0,122, 20 vrais négatifs sur 20 images saines, 11 vrais positifs sur 29 images défectueuses et un temps moyen d'environ 82 ms par image. La méthode classique a obtenu un AUROC image de 0,450, un AUROC pixel de 0,762, un IoU moyen de 0,051 et un temps moyen d'environ 12 ms.
+
+Une validation complémentaire hors ligne sur la catégorie `metal_nut` de MVTec AD a obtenu un AUROC image de 0,980, un AUROC pixel de 0,976 et un IoU moyen de 0,484 avec PatchCore.
 
 Ces chiffres concernent des images et non un nombre équivalent de boulons physiques. Les essais caméra représentent 16 observations de deux pièces.
 
@@ -117,5 +119,5 @@ Ces chiffres concernent des images et non un nombre équivalent de boulons physi
 - Le nombre de pièces physiques testées reste limité.
 - L'éclairage, la distance et l'orientation doivent rester stables.
 - Une poussière ou une graisse peut être considérée comme anomalie visuelle.
-- L'AUROC pixel et l'IoU nécessitent des masques manuels.
+- L'AUROC pixel et l'IoU nécessitent des masques annotés.
 - Le système détecte une anomalie d'image ; il ne remplace pas une inspection mécanique.
