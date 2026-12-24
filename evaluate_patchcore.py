@@ -28,17 +28,24 @@ def main():
     args = parser.parse_args()
     config = charger_config(args.config)
     torch.set_num_threads(4)
-    extracteur, memoire, seuil_patchcore = charger_patchcore(config)
     train, validation = separer_images(config)
+    extracteur, memoire, seuil_patchcore = charger_patchcore(config)
+    cartes_validation = []
+    for chemin in validation:
+        _, carte_validation = inspecter(chemin, extracteur, memoire, config)
+        cartes_validation.append(carte_validation.ravel())
+    seuil_pixel_patchcore = float(np.percentile(np.concatenate(cartes_validation), 99))
     reference = np.mean([pretraiter(cv2.imread(str(p))) for p in train], axis=0).astype(np.uint8)
     scores_validation = [float(cv2.absdiff(pretraiter(cv2.imread(str(p))), reference).mean()) for p in validation]
+    cartes_validation_classique = [cv2.absdiff(pretraiter(cv2.imread(str(p))), reference).ravel() for p in validation]
+    seuil_pixel_classique = float(np.percentile(np.concatenate(cartes_validation_classique), 99))
     seuil_classique = float(np.percentile(scores_validation, config["percentile_seuil"], method="higher"))
     fichiers_test, est_mvtec = images_evaluation(config)
     if not fichiers_test:
         raise ValueError("Aucune image de test trouvee")
     methodes = {}
     for nom, seuil in [("classique", seuil_classique), ("patchcore", seuil_patchcore)]:
-        methodes[nom] = {"seuil": seuil, "scores": [], "temps": [], "lignes": [], "VN": 0, "FP": 0, "VP": 0, "FN": 0, "cartes": []}
+        methodes[nom] = {"seuil": seuil, "scores": [], "temps": [], "lignes": [], "VN": 0, "FP": 0, "VP": 0, "FN": 0, "cartes": [], "ious": []}
     labels_image = []
     labels_pixel = []
     cartes_pixel = {"classique": [], "patchcore": []}
@@ -88,13 +95,19 @@ def main():
             labels_pixel.append(masque.ravel())
             cartes_pixel["classique"].append(cv2.resize(carte_classique, (256, 256)).ravel())
             cartes_pixel["patchcore"].append(carte_patchcore.ravel())
+            if reel:
+                for nom_pixel, carte, seuil_pixel in [("classique", cv2.resize(carte_classique, (256, 256)), seuil_pixel_classique), ("patchcore", carte_patchcore, seuil_pixel_patchcore)]:
+                    prediction_pixel = carte >= seuil_pixel
+                    intersection = np.logical_and(prediction_pixel, masque > 0).sum()
+                    union = np.logical_or(prediction_pixel, masque > 0).sum()
+                    methodes[nom_pixel]["ious"].append(float(intersection / union) if union else 1.0)
         if numero % 25 == 0 or numero == len(fichiers_test):
             print("Images evaluees :", numero, "/", len(fichiers_test), flush=True)
     dossier_sortie = RACINE / "results" / ("patchcore_" + config["categorie"])
     dossier_sortie.mkdir(parents=True, exist_ok=True)
     bilan = {"categorie": config["categorie"], "nombre_test": len(fichiers_test), "base": "MVTec" if est_mvtec else "pieces_reelles", "methodes": {}}
     for nom, m in methodes.items():
-        mesures = {"seuil": m["seuil"], "VN": m["VN"], "FP": m["FP"], "VP": m["VP"], "FN": m["FN"], "auroc_image": calculer_auroc(labels_image, m["scores"]), "temps_moyen_ms": float(np.mean(m["temps"])), "temps_median_ms": float(np.median(m["temps"]))}
+        mesures = {"seuil": m["seuil"], "seuil_pixel": (seuil_pixel_classique if nom == "classique" else seuil_pixel_patchcore), "VN": m["VN"], "FP": m["FP"], "VP": m["VP"], "FN": m["FN"], "auroc_image": calculer_auroc(labels_image, m["scores"]), "temps_moyen_ms": float(np.mean(m["temps"])), "temps_median_ms": float(np.median(m["temps"])), "iou_pixel": (float(np.mean(m["ious"])) if m["ious"] else None), "nombre_iou": len(m["ious"])}
         if labels_pixel:
             mesures["auroc_pixel"] = calculer_auroc(np.concatenate(labels_pixel), np.concatenate(cartes_pixel[nom]))
         else:
